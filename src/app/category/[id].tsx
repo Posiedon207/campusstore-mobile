@@ -1,18 +1,26 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import ProductCard from '@/components/ProductCard';
 import { BlockShadow, Colors, FontSize, Radius, Spacing } from '@/constants/theme';
 import { categories } from '@/data/categories';
+import { Product, products } from '@/data/products';
 
 // One dynamic screen for every category: /category/stationery, /category/snacks, ...
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
 
-  // find returns the matching category, or undefined for an unknown id like "999".
+  // find -> the one matching category (or undefined). filter -> every product on that shelf.
   const category = categories.find((item) => item.id === id);
+  const categoryProducts = products.filter((product) => product.categoryId === id);
+
+  // Placeholder only: there is no cart yet, so ADD just names the product.
+  const handleAdd = (product: Product) => {
+    Alert.alert('Cart coming soon', `${product.name} can't be added yet — the cart is on its way.`);
+  };
 
   // Go back if there is a previous screen, otherwise (e.g. opened from a link) go Home.
   const goBackOrHome = () => {
@@ -39,12 +47,25 @@ export default function CategoryScreen() {
             />
             <View style={styles.titleRow}>
               <Text style={styles.title}>{category.name}</Text>
+              <View style={styles.countPill}>
+                <Text style={styles.countText}>
+                  {categoryProducts.length} {categoryProducts.length === 1 ? 'item' : 'items'}
+                </Text>
+              </View>
             </View>
+            <Text style={styles.subtitle}>Collect at Counter 2, Student Centre.</Text>
           </View>
 
-          <View style={styles.placeholderCard}>
-            <Text style={styles.placeholderTag}>NEXT UPDATE</Text>
-            <Text style={styles.body}>Products for this shelf are coming next.</Text>
+          {categoryProducts.length === 0 && (
+            <Text style={styles.body}>No products on this shelf yet.</Text>
+          )}
+
+          <View style={styles.grid}>
+            {categoryProducts.map((product) => (
+              <View key={product.id} style={styles.gridCell}>
+                <ProductCard product={product} onAdd={handleAdd} />
+              </View>
+            ))}
           </View>
         </ScrollView>
       ) : (
@@ -77,6 +98,15 @@ const styles = StyleSheet.create({
     padding: Spacing.lg,
     flexGrow: 1,
   },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: Spacing.lg,
+  },
+  gridCell: {
+    width: '47%', // two product cards per row, with room for the block shadow
+  },
   header: {
     marginBottom: Spacing.lg,
     gap: Spacing.sm,
@@ -106,26 +136,20 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: Colors.ink,
   },
-  placeholderCard: {
-    alignItems: 'flex-start',
-    gap: Spacing.sm,
-    backgroundColor: Colors.card,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: Colors.inkSoft,
-    borderRadius: Radius.md,
-    padding: Spacing.xl,
+  countPill: {
+    backgroundColor: Colors.highlight,
+    borderRadius: Radius.pill,
+    paddingVertical: Spacing.xs,
+    paddingHorizontal: Spacing.md,
   },
-  placeholderTag: {
+  countText: {
     fontSize: FontSize.caption,
     fontWeight: '800',
-    letterSpacing: 1,
     color: Colors.ink,
-    backgroundColor: Colors.highlight,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 2,
-    borderRadius: Radius.sm,
-    overflow: 'hidden',
+  },
+  subtitle: {
+    fontSize: FontSize.body,
+    color: Colors.inkSoft,
   },
   body: {
     fontSize: FontSize.body,

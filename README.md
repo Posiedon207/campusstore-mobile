@@ -109,3 +109,29 @@ Root Stack
 | Category screen (Snacks) | Unknown id `/category/999` |
 |---|---|
 | ![Category](docs/screenshots/a3-category.png) | ![Not found](docs/screenshots/a3-not-found.png) |
+
+### Assignment 4 — Product Data and Reusable Cards
+
+**What was added**
+- `src/data/products.ts` exports the `Product` type `{ id, categoryId, name, price, quantity, image }` and a typed
+  `Product[]` of **16 campus products**: Stationery 4, Snacks 4, Study Gear 4, Bottles & Mugs 2, Room Essentials 2.
+  Every `categoryId` is a real `Category.id`. Lab Gear has no products yet (used for the empty state in A5).
+- `price` is a plain number in the data (e.g. `60`); the `₹` sign is added only in the UI.
+- `src/components/ProductCard.tsx` — reusable card with props `product: Product` and `onAdd: (product: Product) => void`.
+  Shows the image (letter fallback if it fails), the name (max 2 lines), the pack size, the `₹` price and an **ADD** button.
+- The category screen uses `products.filter((product) => product.categoryId === id)` and renders the matching
+  `ProductCard`s with `ScrollView` + `map` and `key={product.id}`, two per row, plus an item count.
+- ADD calls `onAdd(product)`; the screen shows an Alert: "Cart coming soon — *Product name* can't be added yet".
+  There is **no cart state, counter or storage**.
+- Unknown category ids still show "Category not found".
+
+**Concepts used:** Product type, typed array, relationship via `categoryId`, find/filter, Image, Pressable,
+typed `onAdd` callback, component props.
+
+**Files:** `src/data/products.ts` (new), `src/components/ProductCard.tsx` (new), `src/app/category/[id].tsx`.
+
+**Screenshots**
+
+| Stationery shelf | Study Gear shelf (long name wraps to 2 lines) |
+|---|---|
+| ![Stationery](docs/screenshots/a4-stationery.png) | ![Study Gear](docs/screenshots/a4-study-gear.png) |
