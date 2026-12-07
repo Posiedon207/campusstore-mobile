@@ -21,6 +21,91 @@ npx tsc --noEmit    # typecheck
 npx expo lint       # lint
 ```
 
+## Navigation flow
+
+```text
+Root Stack (src/app/_layout.tsx)
+├── (tabs)  ── src/app/(tabs)/_layout.tsx  (native tab bar)
+│   ├── Home     /          search preview + category grid
+│   └── Explore  /explore   store info
+└── category/[id]   /category/<id>   pushed when a category card is tapped
+        ├── valid id with products   → 2-column FlatList of ProductCards
+        ├── valid id, no products    → "This shelf is still empty" (ListEmptyComponent)
+        └── unknown id (e.g. 999)    → "Category not found" + Back to Home
+```
+
+Home → tap a category → `router.push({ pathname: '/category/[id]', params: { id } })` → header back arrow returns to Home
+(search text kept). Tabs are visible on Home/Explore; the category screen opens above them in the root Stack.
+
+## Folder tree
+
+```text
+src/
+  app/
+    _layout.tsx            root Stack
+    (tabs)/
+      _layout.tsx          tab navigator (Home, Explore)
+      index.tsx            Home
+      explore.tsx          Explore
+    category/
+      [id].tsx             one dynamic screen for every category
+  components/
+    CategoryCard.tsx       reusable category card (category, onPress)
+    ProductCard.tsx        reusable product card (product, onAdd)
+    app-tabs.tsx           native tab bar (Expo starter, restyled)
+    app-tabs.web.tsx       web tab bar (Expo starter, restyled)
+  constants/
+    theme.ts               colours, spacing, radius, font sizes
+  data/
+    categories.ts          Category type + 6 categories
+    products.ts            Product type + 16 products
+docs/
+  screenshots/             screenshots for each assignment (Expo Web, phone size)
+```
+
+## TypeScript models
+
+```ts
+export type Category = {
+  id: string;
+  name: string;
+  image: string;
+};
+
+export type Product = {
+  id: string;
+  categoryId: string; // must equal a Category id
+  name: string;
+  price: number;      // rupees; ₹ is added in the UI
+  quantity: string;   // pack size, e.g. "Pack of 5"
+  image: string;
+};
+
+// Component props
+type CategoryCardProps = { category: Category; onPress: () => void };
+type ProductCardProps = { product: Product; onAdd: (product: Product) => void };
+```
+
+## Test scenarios
+
+| # | Scenario | Steps | Expected |
+|---|---|---|---|
+| 1 | Home renders | Open app | Header row (CampusStore + North Campus), tagline, location, search, "Shop by Category", 6 cards |
+| 2 | Small phone | 320 px wide screen, scroll | Text readable, pill wraps, list scrolls |
+| 3 | Search preview | Type "gel pens" | Clear button + "Searching for: gel pens"; grid unchanged (no filtering) |
+| 4 | Spaces only | Type "   " | Clear shows, no preview (`trim()`) |
+| 5 | Clear | Tap Clear | Input empty, Clear + preview hidden |
+| 6 | Category routing | Tap each of the 6 cards | Header title + heading match the card |
+| 7 | Product filtering | Open each shelf | Stationery 4, Snacks 4, Study Gear 4, Bottles & Mugs 2, Room Essentials 2 — no product on a wrong shelf |
+| 8 | Two-column grid | Open Snacks | 2 cards per row, aligned, long names max 2 lines |
+| 9 | Empty category | Open Lab Gear | Cover image, "Lab Gear" with a "0 items" pill + "This shelf is still empty" card with a "Browse other shelves" button |
+| 10 | Invalid id | Open `/category/999` | Title "Category", red "Category not found", Back to Home button — different from #9 |
+| 11 | ADD | Tap ADD on any product (Expo Go) | Alert "Cart coming soon" naming that product; nothing else changes |
+| 12 | Back + tabs | Search "mug", open a shelf, press back, switch tabs | Returns to Home with "mug" kept; Explore/Home tabs work |
+| 13 | Image fallback | Offline / broken URL | Card shows the item's first letter, same size |
+
+Checks: `npx tsc --noEmit` and `npx expo lint` pass with no errors.
+
 ## Change summary
 
 ### Assignment 1 — Foundation: CampusStore Home
@@ -135,3 +220,30 @@ typed `onAdd` callback, component props.
 | Stationery shelf | Study Gear shelf (long name wraps to 2 lines) |
 |---|---|
 | ![Stationery](docs/screenshots/a4-stationery.png) | ![Study Gear](docs/screenshots/a4-study-gear.png) |
+
+### Assignment 5 — Complete CampusStore Browsing Experience
+
+**What was added**
+- The category product list now uses **`FlatList`** instead of `ScrollView` + `map`:
+  `data={categoryProducts}`, `renderItem={({ item }) => ...}`, `keyExtractor={(item) => item.id}`, `numColumns={2}`.
+- `columnWrapperStyle` spaces the two cards in each row evenly; each cell is 48% wide so every card has the same width.
+- `ListHeaderComponent` shows the category cover image, title and an item-count pill.
+- `ListEmptyComponent` shows **"This shelf is still empty"** for a valid category with no products (Lab Gear is a real empty shelf).
+- An unknown id still shows the separate, red **"Category not found"** view with a Back to Home button — no FlatList.
+- ADD still only shows the product-specific alert. No cart.
+- README now has the navigation flow, folder tree, TypeScript models and test scenarios (above).
+- Final polish after review: Lab Gear has its own lab-glassware image; ADD and Clear have bigger touch areas (`hitSlop`);
+  "Back to Home" on the not-found view goes back when there is history (otherwise replaces with Home); tab screens
+  take only the top/side safe-area edges because the tab bar handles the bottom; theme tokens are plain objects.
+
+**Concepts used:** FlatList, data, renderItem, keyExtractor, numColumns, columnWrapperStyle, ListHeaderComponent,
+ListEmptyComponent, conditional rendering, safe-area edges, flex layouts.
+
+**Files:** `src/app/category/[id].tsx`, `README.md`, plus small polish in `CategoryCard`/`ProductCard`,
+`src/app/(tabs)/index.tsx`, `src/app/(tabs)/explore.tsx`, `src/data/categories.ts`, `src/constants/theme.ts`.
+
+**Screenshots**
+
+| FlatList, 2 columns (Snacks) | Valid but empty (Lab Gear) | Invalid id (`/category/999`) |
+|---|---|---|
+| ![FlatList](docs/screenshots/a5-flatlist.png) | ![Empty](docs/screenshots/a5-empty.png) | ![Not found](docs/screenshots/a5-not-found.png) |

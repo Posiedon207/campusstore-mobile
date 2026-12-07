@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ProductCard from '@/components/ProductCard';
@@ -37,37 +37,53 @@ export default function CategoryScreen() {
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
 
       {category ? (
-        <ScrollView contentContainerStyle={styles.listContent}>
-          <View style={styles.header}>
-            <Image
-              source={{ uri: category.image }}
-              style={styles.cover}
-              resizeMode="cover"
-              accessibilityLabel={category.name}
-            />
-            <View style={styles.titleRow}>
-              <Text style={styles.title}>{category.name}</Text>
-              <View style={styles.countPill}>
-                <Text style={styles.countText}>
-                  {categoryProducts.length} {categoryProducts.length === 1 ? 'item' : 'items'}
-                </Text>
-              </View>
+        <FlatList
+          data={categoryProducts}
+          renderItem={({ item }) => (
+            <View style={styles.gridCell}>
+              <ProductCard product={item} onAdd={handleAdd} />
             </View>
-            <Text style={styles.subtitle}>Collect at Counter 2, Student Centre.</Text>
-          </View>
-
-          {categoryProducts.length === 0 && (
-            <Text style={styles.body}>No products on this shelf yet.</Text>
           )}
-
-          <View style={styles.grid}>
-            {categoryProducts.map((product) => (
-              <View key={product.id} style={styles.gridCell}>
-                <ProductCard product={product} onAdd={handleAdd} />
+          keyExtractor={(item) => item.id}
+          numColumns={2}
+          columnWrapperStyle={styles.row}
+          contentContainerStyle={styles.listContent}
+          ListHeaderComponent={
+            <View style={styles.header}>
+              <Image
+                source={{ uri: category.image }}
+                style={styles.cover}
+                resizeMode="cover"
+                accessibilityLabel={category.name}
+              />
+              <View style={styles.titleRow}>
+                <Text style={styles.title}>{category.name}</Text>
+                <View style={styles.countPill}>
+                  <Text style={styles.countText}>
+                    {categoryProducts.length} {categoryProducts.length === 1 ? 'item' : 'items'}
+                  </Text>
+                </View>
               </View>
-            ))}
-          </View>
-        </ScrollView>
+              <Text style={styles.subtitle}>Collect at Counter 2, Student Centre.</Text>
+            </View>
+          }
+          ListEmptyComponent={
+            <View style={styles.emptyCard}>
+              <Text style={styles.emptyTag}>COMING SOON</Text>
+              <Text style={styles.emptyTitle}>This shelf is still empty</Text>
+              <Text style={[styles.body, styles.centered]}>
+                We haven&apos;t stocked {category.name} yet. Check back next week, or browse another
+                shelf.
+              </Text>
+              <Pressable
+                onPress={goBackOrHome}
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.outlineButton, pressed && styles.buttonPressed]}>
+                <Text style={styles.outlineButtonText}>Browse other shelves</Text>
+              </Pressable>
+            </View>
+          }
+        />
       ) : (
         <View style={styles.notFound}>
           <View style={styles.notFoundBadge}>
@@ -98,11 +114,9 @@ const styles = StyleSheet.create({
     padding: Spacing.lg,
     flexGrow: 1,
   },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+  row: {
     justifyContent: 'space-between',
-    rowGap: Spacing.lg,
+    marginBottom: Spacing.lg,
   },
   gridCell: {
     width: '47%', // two product cards per row, with room for the block shadow
@@ -158,6 +172,47 @@ const styles = StyleSheet.create({
   },
   centered: {
     textAlign: 'center',
+  },
+  emptyCard: {
+    alignItems: 'center',
+    gap: Spacing.sm,
+    backgroundColor: Colors.card,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: Colors.inkSoft,
+    borderRadius: Radius.md,
+    padding: Spacing.xl,
+  },
+  emptyTag: {
+    fontSize: FontSize.caption,
+    fontWeight: '800',
+    letterSpacing: 1,
+    color: Colors.ink,
+    backgroundColor: Colors.highlight,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 2,
+    borderRadius: Radius.sm,
+    overflow: 'hidden',
+  },
+  emptyTitle: {
+    fontSize: FontSize.title,
+    fontWeight: '800',
+    color: Colors.ink,
+    textAlign: 'center',
+  },
+  outlineButton: {
+    marginTop: Spacing.sm,
+    minHeight: 44,
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: Colors.ink,
+    borderRadius: Radius.pill,
+    paddingHorizontal: Spacing.xl,
+  },
+  outlineButtonText: {
+    fontSize: FontSize.body,
+    fontWeight: '800',
+    color: Colors.ink,
   },
   buttonPressed: {
     opacity: 0.7,
