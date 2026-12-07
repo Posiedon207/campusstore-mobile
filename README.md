@@ -1,56 +1,48 @@
-# Welcome to your Expo app 👋
+# CampusStore
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A mobile campus-essentials browsing app built with Expo, React Native and TypeScript.
+Students can look through stationery, snacks, study gear, bottles and room essentials
+sold at the campus store. It is a browsing interface only — there is no checkout.
 
-## Get started
+Theme: **Notebook & ink** — warm paper background, deep navy ink text, highlighter-yellow accents
+and a red "notebook margin" line on section titles.
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run it
 
 ```bash
-npm run reset-project
+npm install
+npx expo start      # scan the QR code with Expo Go, or press a (Android) / i (iOS) / w (web)
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Checks used before every milestone:
 
-### Other setup steps
+```bash
+npx tsc --noEmit    # typecheck
+npx expo lint       # lint
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Change summary
 
-## Learn more
+### Assignment 1 — Foundation: CampusStore Home
 
-To learn more about developing your project with Expo, look at the following resources:
+**What was added**
+- Replaced the Expo starter screens with a CampusStore **Home** screen and a simple **Explore** info screen (Home / Explore tabs kept).
+- Header with app name, a "North Campus" location pill in a horizontal row (`flexDirection: 'row'`), the tagline
+  "Ready for your next class?" and the store location.
+- Search box (`TextInput`) with an informative placeholder. It is **uncontrolled** for now.
+- `ScrollView` with the "Shop by Category" section title, short intro text and three text-only preview notes.
+- All styles use `StyleSheet.create` and shared design tokens in `src/constants/theme.ts`.
+- `SafeAreaView` keeps content away from the notch and status bar. Every string is inside a `Text`.
+- Notebook & ink look: a navy "cover" header with a highlighter-yellow accent, a visible search label, a store-info strip (hours, days, pickup) and cards with a solid offset "block" shadow.
+- Removed unused starter components, hooks and images.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+**Concepts used:** Expo, View, Text, SafeAreaView, StyleSheet, Flexbox, ScrollView, TextInput.
 
-## Join the community
+**Files:** `src/app/index.tsx`, `src/app/explore.tsx`, `src/app/_layout.tsx`, `src/components/app-tabs.tsx`,
+`src/components/app-tabs.web.tsx`, `src/constants/theme.ts`, `app.json`.
 
-Join our community of developers creating universal apps.
+**Screenshots**
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+| Home | Small phone (320 px), scrolled |
+|---|---|
+| ![Home](docs/screenshots/a1-home.png) | ![Small phone](docs/screenshots/a1-home-small-scrolled.png) |
