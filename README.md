@@ -46,3 +46,32 @@ npx expo lint       # lint
 | Home | Small phone (320 px), scrolled |
 |---|---|
 | ![Home](docs/screenshots/a1-home.png) | ![Small phone](docs/screenshots/a1-home-small-scrolled.png) |
+
+### Assignment 2 — Interactive Home + Data-Driven Categories
+
+**What was added**
+- Search is now a **controlled** `TextInput`: `const [searchQuery, setSearchQuery] = useState('')` with
+  `value={searchQuery}` and `onChangeText={setSearchQuery}`.
+- A **Clear** button appears only while the input is not empty (`searchQuery.length > 0 && ...`).
+- When `searchQuery.trim()` is not empty, a highlighted **"Searching for: …"** preview shows. Data is **not** filtered yet.
+- `src/data/categories.ts` exports the `Category` type `{ id, name, image }` and a typed `Category[]` of six campus shelves:
+  Stationery, Snacks, Study Gear, Bottles & Mugs, Room Essentials, Lab Gear.
+- `src/components/CategoryCard.tsx` — reusable card taking `category: Category` and an `onPress` callback; shows the image and
+  name inside an accessible `Pressable` (`accessibilityRole="button"`). If an image fails to load, the card shows the first
+  letter of the category instead (optional polish).
+- Home renders the grid with `categories.map(...)`, `key={category.id}` and a two-column `flexWrap` layout.
+- Tapping a card shows an `Alert` with that category's name (navigation comes in Assignment 3).
+
+**Concepts used:** useState, controlled TextInput, conditional rendering, Pressable, Image, type aliases, typed arrays,
+props and callbacks, map.
+
+**Files:** `src/app/index.tsx`, `src/data/categories.ts` (new), `src/components/CategoryCard.tsx` (new).
+
+**Screenshots**
+
+| Category grid | Search preview + Clear |
+|---|---|
+| ![Grid](docs/screenshots/a2-home-grid.png) | ![Search](docs/screenshots/a2-home-search.png) |
+
+> Note: `Alert.alert` shows a native dialog on Android/iOS (Expo Go). React Native Web does not draw alerts, so record the
+> alert part of the demo on a phone or emulator.

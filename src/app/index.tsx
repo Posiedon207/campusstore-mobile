@@ -1,10 +1,22 @@
 import { StatusBar } from 'expo-status-bar';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import CategoryCard from '@/components/CategoryCard';
 import { Colors, FontSize, Radius, Spacing, TabBarSpace } from '@/constants/theme';
+import { Category, categories } from '@/data/categories';
 
 export default function HomeScreen() {
+  // Controlled search: the TextInput always shows whatever is stored in searchQuery.
+  const [searchQuery, setSearchQuery] = useState('');
+  const trimmedQuery = searchQuery.trim();
+
+  // Navigation comes in Assignment 3 — for now a tap just names the category.
+  const handleCategoryPress = (category: Category) => {
+    Alert.alert(category.name, 'This shelf opens in the next update.');
+  };
+
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
       <StatusBar style="light" />
@@ -32,8 +44,26 @@ export default function HomeScreen() {
               placeholder="Search notebooks, snacks, bottles..."
               placeholderTextColor={Colors.inkSoft}
               accessibilityLabel="Search CampusStore"
+              value={searchQuery}
+              onChangeText={setSearchQuery}
             />
+            {searchQuery.length > 0 && (
+              <Pressable
+                onPress={() => setSearchQuery('')}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel="Clear search"
+                style={({ pressed }) => [styles.clearButton, pressed && styles.clearButtonPressed]}>
+                <Text style={styles.clearText}>Clear</Text>
+              </Pressable>
+            )}
           </View>
+
+          {trimmedQuery.length > 0 && (
+            <View style={styles.previewStrip}>
+              <Text style={styles.previewText}>Searching for: {trimmedQuery}</Text>
+            </View>
+          )}
         </View>
 
         <View style={styles.body}>
@@ -55,23 +85,19 @@ export default function HomeScreen() {
 
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Shop by Category</Text>
+            <Text style={styles.sectionCount}>{categories.length} shelves</Text>
           </View>
           <Text style={styles.intro}>
-            From first-lecture stationery to late-night snacks — here is what the shelves hold.
+            From first-lecture stationery to late-night snacks. Pick a shelf to start browsing.
           </Text>
 
-          {/* Text-only previews of the shelves — real category cards come in Assignment 2 */}
-          <View style={styles.noteCard}>
-            <Text style={styles.noteTitle}>Stationery & study gear</Text>
-            <Text style={styles.noteText}>Notebooks, pens, calculators and desk lamps.</Text>
-          </View>
-          <View style={styles.noteCard}>
-            <Text style={styles.noteTitle}>Snacks, bottles & mugs</Text>
-            <Text style={styles.noteText}>Quick bites and refills between lectures.</Text>
-          </View>
-          <View style={styles.noteCard}>
-            <Text style={styles.noteTitle}>Room essentials</Text>
-            <Text style={styles.noteText}>Small things that make a hostel room work.</Text>
+          {/* Category grid: one CategoryCard per item in the categories array */}
+          <View style={styles.grid}>
+            {categories.map((category) => (
+              <View key={category.id} style={styles.gridCell}>
+                <CategoryCard category={category} onPress={() => handleCategoryPress(category)} />
+              </View>
+            ))}
           </View>
         </View>
       </ScrollView>
@@ -150,6 +176,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: Colors.card,
     borderRadius: Radius.md,
+    paddingRight: Spacing.xs,
   },
   searchInput: {
     flex: 1,
@@ -157,6 +184,34 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md, // keeps the focus ring rounded too
     paddingHorizontal: Spacing.md,
     fontSize: FontSize.bodyLg,
+    color: Colors.ink,
+  },
+  clearButton: {
+    minHeight: 36,
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.md,
+    borderRadius: Radius.pill,
+    backgroundColor: Colors.paperDeep,
+  },
+  clearButtonPressed: {
+    backgroundColor: Colors.line,
+  },
+  clearText: {
+    fontSize: FontSize.caption,
+    fontWeight: '800',
+    color: Colors.ink,
+  },
+  previewStrip: {
+    marginTop: Spacing.sm,
+    alignSelf: 'flex-start',
+    backgroundColor: Colors.highlight,
+    borderRadius: Radius.sm,
+    paddingVertical: Spacing.xs,
+    paddingHorizontal: Spacing.sm,
+  },
+  previewText: {
+    fontSize: FontSize.body,
+    fontWeight: '700',
     color: Colors.ink,
   },
   body: {
@@ -202,28 +257,24 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: Colors.ink,
   },
-  noteCard: {
-    backgroundColor: Colors.card,
-    borderWidth: 1,
-    borderColor: Colors.line,
-    borderLeftWidth: 4,
-    borderLeftColor: Colors.highlight,
-    borderRadius: Radius.md,
-    padding: Spacing.lg,
-    gap: Spacing.xs,
-  },
-  noteTitle: {
-    fontSize: FontSize.bodyLg,
-    fontWeight: '800',
-    color: Colors.ink,
-  },
-  noteText: {
-    fontSize: FontSize.body,
+  sectionCount: {
+    fontSize: FontSize.caption,
+    fontWeight: '700',
     color: Colors.inkSoft,
   },
   intro: {
     fontSize: FontSize.body,
     lineHeight: 21,
     color: Colors.inkSoft,
+  },
+  grid: {
+    marginTop: Spacing.xs,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: Spacing.lg,
+  },
+  gridCell: {
+    width: '47%', // two cards per row, with room for the block shadow
   },
 });
