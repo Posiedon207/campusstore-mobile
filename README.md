@@ -75,3 +75,37 @@ props and callbacks, map.
 
 > Note: `Alert.alert` shows a native dialog on Android/iOS (Expo Go). React Native Web does not draw alerts, so record the
 > alert part of the demo on a phone or emulator.
+
+### Assignment 3 — Category Navigation
+
+**What was added**
+- Root `src/app/_layout.tsx` is now a **Stack**. The Home and Explore screens moved into `src/app/(tabs)/`, and
+  `src/app/(tabs)/_layout.tsx` reuses the existing native tab navigator (`AppTabs`).
+- One dynamic screen `src/app/category/[id].tsx` serves every category — no separate file per category.
+- Home uses `useRouter()` and, inside the card's press callback, calls
+  `router.push({ pathname: '/category/[id]', params: { id: category.id } })` (replaces the A2 alert).
+- The category screen reads the id with typed `useLocalSearchParams<{ id: string }>()` and looks it up with
+  `categories.find((item) => item.id === id)`.
+- Header title is set with `<Stack.Screen options={{ title: category?.name ?? 'Category' }} />`.
+- Valid id → category name + "Products for this shelf are coming next." Unknown id (e.g. `/category/999`) →
+  "Category not found" with a **Back to Home** button, no crash. The header back arrow returns to Home with the search text kept.
+
+**Concepts used:** root Stack + tabs layout, Expo Router, useRouter/push, `[id]` dynamic route, useLocalSearchParams, find,
+optional chaining (`?.`) and nullish fallback (`??`), conditional rendering.
+
+**Files:** `src/app/_layout.tsx`, `src/app/(tabs)/_layout.tsx` (new), `src/app/(tabs)/index.tsx` (moved),
+`src/app/(tabs)/explore.tsx` (moved), `src/app/category/[id].tsx` (new).
+
+**Navigation flow**
+
+```text
+Root Stack
+├── (tabs)            Home | Explore   (tab bar visible)
+└── category/[id]     pushed on top when a category card is tapped (back arrow returns to Home)
+```
+
+**Screenshots**
+
+| Category screen (Snacks) | Unknown id `/category/999` |
+|---|---|
+| ![Category](docs/screenshots/a3-category.png) | ![Not found](docs/screenshots/a3-not-found.png) |

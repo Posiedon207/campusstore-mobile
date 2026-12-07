@@ -1,6 +1,7 @@
+import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CategoryCard from '@/components/CategoryCard';
@@ -11,10 +12,11 @@ export default function HomeScreen() {
   // Controlled search: the TextInput always shows whatever is stored in searchQuery.
   const [searchQuery, setSearchQuery] = useState('');
   const trimmedQuery = searchQuery.trim();
+  const router = useRouter();
 
-  // Navigation comes in Assignment 3 — for now a tap just names the category.
+  // Navigate only when a card is tapped (inside the press callback, never during render).
   const handleCategoryPress = (category: Category) => {
-    Alert.alert(category.name, 'This shelf opens in the next update.');
+    router.push({ pathname: '/category/[id]', params: { id: category.id } });
   };
 
   return (
